@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Zap, ChevronRight, FileText, PlusCircle } from "lucide-react";
+import { Zap, ChevronRight, FileText, PlusCircle, Download } from "lucide-react";
 import { Badge } from "../components/Badge";
 import { Modal } from "../components/Modal";
 import { useUser } from "../context/UserContext";
@@ -45,6 +45,31 @@ export default function Optimization() {
         return filteredTips.reduce((acc, curr) => acc + curr.estimatedSavings, 0);
     }, [filteredTips]);
 
+    const handleExport = () => {
+        const headers = ["Title", "Description", "Estimated Savings", "Priority", "Tag"];
+        const rows = filteredTips.map(tip => [
+            `"${tip.title.replace(/"/g, '""')}"`,
+            `"${tip.description.replace(/"/g, '""')}"`,
+            tip.estimatedSavings,
+            tip.priority,
+            tip.tag
+        ]);
+
+        const csvContent = [
+            headers.join(","),
+            ...rows.map(row => row.join(","))
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "tax_optimization_plan.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
     if (!hasData) {
         return (
             <div className="flex h-[80vh] items-center justify-center">
@@ -87,6 +112,13 @@ export default function Optimization() {
             <div className="flex flex-wrap gap-4 items-center justify-between">
                 <h2 className="text-xl font-bold text-slate-900">Recommended Actions</h2>
                 <div className="flex gap-2">
+                    <button
+                        onClick={handleExport}
+                        className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition-colors mr-2"
+                    >
+                        <Download size={16} />
+                        Export Plan
+                    </button>
                     <select
                         value={priorityFilter}
                         onChange={(e) => setPriorityFilter(e.target.value as Priority | "All")}

@@ -1,13 +1,10 @@
-import type { Transaction, Asset, Liability, OptimizationTip, TaxInvestment, UserData } from "../types";
+import type { Transaction, Asset, Liability, TaxInvestment, UserData } from "../types";
 
 const TRANSACTIONS_KEY = 'tax_savings_pro_transactions';
 const ASSETS_KEY = 'tax_savings_pro_assets';
 const LIABILITIES_KEY = 'tax_savings_pro_liabilities';
 const TIPS_KEY = 'tax_savings_pro_tips';
 const TAX_INVESTMENTS_KEY = 'tax_savings_pro_tax_investments';
-// Helper key for tips if we want to save user specific generated tips, 
-// strictly speaking tips are usually system generated but we'll stick to the pattern
-const TIP_DATA_KEY = 'tax_savings_pro_user_tips';
 
 // UserData moved to types.ts
 
@@ -59,7 +56,6 @@ export const DataService = {
         const allTransactions = JSON.parse(localStorage.getItem(TRANSACTIONS_KEY) || '{}');
         const allAssets = JSON.parse(localStorage.getItem(ASSETS_KEY) || '{}');
         const allLiabilities = JSON.parse(localStorage.getItem(LIABILITIES_KEY) || '{}');
-        const allTips = JSON.parse(localStorage.getItem(TIP_DATA_KEY) || '{}'); // Using a different key for custom tips if needed, or just reusing generic tips key if we want to simulate user-specific tips
         const allTaxInvestments = JSON.parse(localStorage.getItem(TAX_INVESTMENTS_KEY) || '{}');
 
         allTransactions[email] = data.transactions;
